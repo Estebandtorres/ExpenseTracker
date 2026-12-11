@@ -1,4 +1,4 @@
-import { View, Text, FlatList, StyleSheet, Button } from 'react-native';
+import { View, Text, FlatList, StyleSheet, Button,  } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 
 const Gastos_Prueba = [
@@ -12,9 +12,23 @@ export default function ExpensesScreen(){
 
     const vistaGastos = ({item}) =>(
         <View style={styles.itemContainer}>
-            <Text style={styles.descripcion}>{item.descripcion}</Text>
-            <Text style={styles.monto}>${item.monto}</Text>
+            <View>
+                <Text style={styles.descripcion}>{item.descripcion}</Text>
+                <Text style={styles.monto}>${item.monto}</Text>
+            </View>
+
+            <Button
+                title="Ver"
+                color="#2c3e50"
+                onPress={() =>
+                    navigation.navigate('ExpenseDetail', {
+                        descripcion: item.descripcion,
+                        monto: item.monto,
+                    })
+                }
+            />
         </View>
+
     );
     return(
         <View style={styles.container}>
