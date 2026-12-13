@@ -1,29 +1,89 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useState, useEffect } from 'react';
+import { View, ActivityIndicator, Text, StyleSheet } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+const EXPENSES_STORAGE_KEY = '@expensetracker/expenses';
+const SETTINGS_STORAGE_KEY = '@expensetracker/settings';
+
+const DEFAULT_SETTINGS = {
+    notifications: true,
+    darkMode: false,
+};
 
 const ExpensesContext = createContext(null);
 
-const SEED_EXPENSES = [
-    {
-        id: '1',
-        title: 'Supermercado',
-        amount: 25000,
-        category: 'Alimentación',
-        notes: 'Compra semanal de alimentos',
-        createdAt: new Date().toISOString(),
-    },
-    {
-        id: '2',
-        title: 'Combustible',
-        amount: 18000,
-        category: 'Transporte',
-        notes: 'Carga de nafta súper',
-        createdAt: new Date().toISOString(),
-    },
-];
-
 export function ExpensesProvider({ children }) {
-    const [expenses, setExpenses] = useState(SEED_EXPENSES);
-    const [isLoaded] = useState(true);
+    const [expenses, setExpenses] = useState([]);
+    const [settings, setSettings] = useState(DEFAULT_SETTINGS);
+    const [isLoaded, setIsLoaded] = useState(false);
+
+    // 1. Hidratación inicial desde AsyncStorage
+    useEffect(() => {
+        const hydrateStorage = async () => {
+            try {
+                const [storedExpenses, storedSettings] = await Promise.all([
+                    AsyncStorage.getItem(EXPENSES_STORAGE_KEY),
+                    AsyncStorage.getItem(SETTINGS_STORAGE_KEY),
+                ]);
+
+                if (storedExpenses) {
+                    const parsedExpenses = JSON.parse(storedExpenses);
+                    if (Array.isArray(parsedExpenses)) {
+                        setExpenses(parsedExpenses);
+                    }
+                }
+
+                if (storedSettings) {
+                    const parsedSettings = JSON.parse(storedSettings);
+                    if (parsedSettings && typeof parsedSettings === 'object') {
+                        setSettings({ ...DEFAULT_SETTINGS, ...parsedSettings });
+                    }
+                }
+            } catch (error) {
+                console.error('Error al hidratar datos desde AsyncStorage:', error);
+            } finally {
+                setIsLoaded(true);
+            }
+        };
+
+        hydrateStorage();
+    }, []);
+
+    // 2. Persistencia de gastos (bloqueada hasta que isLoaded sea true)
+    useEffect(() => {
+        if (!isLoaded) return;
+
+        const persistExpenses = async () => {
+            try {
+                await AsyncStorage.setItem(
+                    EXPENSES_STORAGE_KEY,
+                    JSON.stringify(expenses)
+                );
+            } catch (error) {
+                console.error('Error al guardar gastos en AsyncStorage:', error);
+            }
+        };
+
+        persistExpenses();
+    }, [expenses, isLoaded]);
+
+    // 3. Persistencia de ajustes (bloqueada hasta que isLoaded sea true)
+    useEffect(() => {
+        if (!isLoaded) return;
+
+        const persistSettings = async () => {
+            try {
+                await AsyncStorage.setItem(
+                    SETTINGS_STORAGE_KEY,
+                    JSON.stringify(settings)
+                );
+            } catch (error) {
+                console.error('Error al guardar ajustes en AsyncStorage:', error);
+            }
+        };
+
+        persistSettings();
+    }, [settings, isLoaded]);
 
     const addExpense = (data) => {
         const newExpense = {
@@ -41,9 +101,29 @@ export function ExpensesProvider({ children }) {
         setExpenses((prev) => prev.filter((expense) => expense.id !== id));
     };
 
+    const updateSettings = (partialSettings) => {
+        setSettings((prev) => ({ ...prev, ...partialSettings }));
+    };
+
+    if (!isLoaded) {
+        return (
+            <View style={styles.loadingContainer}>
+                <ActivityIndicator size="large" color="#2ecc71" />
+                <Text style={styles.loadingText}>Cargando tus datos...</Text>
+            </View>
+        );
+    }
+
     return (
         <ExpensesContext.Provider
-            value={{ expenses, isLoaded, addExpense, removeExpense }}
+            value={{
+                expenses,
+                isLoaded,
+                addExpense,
+                removeExpense,
+                settings,
+                updateSettings,
+            }}
         >
             {children}
         </ExpensesContext.Provider>
@@ -57,3 +137,17 @@ export function useExpenses() {
     }
     return context;
 }
+
+const styles = StyleSheet.create({
+    loadingContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: '#fffefe',
+        gap: 12,
+    },
+    loadingText: {
+        fontSize: 16,
+        color: '#64748b',
+    },
+});
