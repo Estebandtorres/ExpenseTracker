@@ -4,19 +4,31 @@ import { useExpenses } from '../context/ExpensesContext';
 export default function HomeScreen() {
     const { expenses } = useExpenses();
 
-    const totalGastos = expenses.reduce((acc, item) => acc + Number(item.amount), 0);
+    const totalGastos = expenses.reduce(
+        (acc, item) => acc + Number(item.amount),
+        0
+    );
 
     return (
         <View style={styles.container}>
             <Text style={styles.title}>Expense Tracker</Text>
             <Text style={styles.subtitle}>¡Te damos la bienvenida!</Text>
             <Text style={styles.description}>
-                La herramienta perfecta para registrar, organizar y mantener el control de todos tus gastos diarios.
+                La herramienta perfecta para registrar, organizar y mantener el control
+                de todos tus gastos diarios.
             </Text>
 
             <View style={styles.summaryCard}>
-                <Text style={styles.summaryLabel}>Total registrado ({expenses.length} movimientos)</Text>
-                <Text style={styles.summaryAmount}>${totalGastos.toLocaleString('es-AR')}</Text>
+                <Text style={styles.summaryLabel}>
+                    Total registrado ({expenses.length} movimientos)
+                </Text>
+                <Text style={styles.summaryAmount}>
+                    ${totalGastos.toLocaleString('es-AR')}
+                </Text>
+
+                {expenses.length === 0 && (
+                    <Text style={styles.emptyText}>Todavía no registraste gastos</Text>
+                )}
             </View>
         </View>
     );
@@ -66,5 +78,10 @@ const styles = StyleSheet.create({
         fontSize: 28,
         fontWeight: 'bold',
         color: '#2ecc71',
+    },
+    emptyText: {
+        marginTop: 10,
+        fontSize: 14,
+        color: '#64748b',
     },
 });

@@ -17,7 +17,9 @@ export default function ExpensesScreen() {
                     <Text style={styles.categoria}>
                         {meta.icon} {meta.name}
                     </Text>
-                    <Text style={styles.monto}>${Number(item.amount).toLocaleString('es-AR')}</Text>
+                    <Text style={styles.monto}>
+                        ${Number(item.amount).toLocaleString('es-AR')}
+                    </Text>
                 </View>
 
                 <Button
@@ -42,6 +44,9 @@ export default function ExpensesScreen() {
                 keyExtractor={(item) => item.id}
                 renderItem={vistaGastos}
                 contentContainerStyle={styles.lista}
+                ListEmptyComponent={
+                    <Text style={styles.emptyText}>Todavía no registraste gastos</Text>
+                }
             />
 
             <View style={{ marginBottom: 15 }}>
@@ -71,6 +76,13 @@ const styles = StyleSheet.create({
     },
     lista: {
         paddingBottom: 20,
+        flexGrow: 1,
+    },
+    emptyText: {
+        textAlign: 'center',
+        color: '#64748b',
+        fontSize: 16,
+        marginTop: 32,
     },
     itemContainer: {
         flexDirection: 'row',

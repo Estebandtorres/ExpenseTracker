@@ -1,10 +1,10 @@
-import { View, Text, StyleSheet, Button } from 'react-native';
+import { View, Text, StyleSheet, Button, Alert } from 'react-native';
 import { useExpenses } from '../context/ExpensesContext';
 import { getCategoryMeta } from '../data/categories';
 
 export default function ExpenseDetailScreen({ route, navigation }) {
     const { id } = route.params;
-    const { expenses } = useExpenses();
+    const { expenses, removeExpense } = useExpenses();
 
     const expense = expenses.find((item) => item.id === id);
 
@@ -23,12 +23,32 @@ export default function ExpenseDetailScreen({ route, navigation }) {
         ? new Date(expense.createdAt).toLocaleDateString('es-AR')
         : '';
 
+    const handleDelete = () => {
+        Alert.alert(
+            'Eliminar gasto',
+            `¿Seguro que querés eliminar "${expense.title}"?`,
+            [
+                { text: 'Cancelar', style: 'cancel' },
+                {
+                    text: 'Eliminar',
+                    style: 'destructive',
+                    onPress: () => {
+                        removeExpense(expense.id);
+                        navigation.goBack();
+                    },
+                },
+            ]
+        );
+    };
+
     return (
         <View style={styles.container}>
             <Text style={styles.titulo}>Detalle del Gasto</Text>
             <View style={styles.detalleContainer}>
                 <Text style={styles.descripcion}>{expense.title}</Text>
-                <Text style={styles.monto}>${Number(expense.amount).toLocaleString('es-AR')}</Text>
+                <Text style={styles.monto}>
+                    ${Number(expense.amount).toLocaleString('es-AR')}
+                </Text>
                 <Text style={styles.dato}>
                     Categoría: {meta.icon} {meta.name}
                 </Text>
@@ -36,7 +56,15 @@ export default function ExpenseDetailScreen({ route, navigation }) {
                 <Text style={styles.notas}>
                     Notas: {expense.notes || 'Sin notas adicionales'}
                 </Text>
-                <Button title="Volver" onPress={() => navigation.goBack()} />
+
+                <View style={styles.actions}>
+                    <Button
+                        title="Eliminar gasto"
+                        color="#ef4444"
+                        onPress={handleDelete}
+                    />
+                    <Button title="Volver" onPress={() => navigation.goBack()} />
+                </View>
             </View>
         </View>
     );
@@ -79,6 +107,10 @@ const styles = StyleSheet.create({
     notas: {
         fontSize: 15,
         color: '#475569',
-        marginBottom: 12,
+        marginBottom: 8,
+    },
+    actions: {
+        gap: 10,
+        marginTop: 8,
     },
 });
