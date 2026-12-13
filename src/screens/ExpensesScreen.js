@@ -1,51 +1,54 @@
-import { View, Text, FlatList, StyleSheet, Button,  } from 'react-native';
+import { View, Text, FlatList, StyleSheet, Button } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { useExpenses } from '../context/ExpensesContext';
+import { getCategoryMeta } from '../data/categories';
 
-const Gastos_Prueba = [
-    { id: '1', descripcion: 'Supermercado', monto: 25000 },
-    { id: '2', descripcion: 'Combustible', monto: 18000 },
-    { id: '3', descripcion: 'Internet', monto: 32000 },
-];
-
-export default function ExpensesScreen(){
+export default function ExpensesScreen() {
     const navigation = useNavigation();
+    const { expenses } = useExpenses();
 
-    const vistaGastos = ({item}) =>(
-        <View style={styles.itemContainer}>
-            <View>
-                <Text style={styles.descripcion}>{item.descripcion}</Text>
-                <Text style={styles.monto}>${item.monto}</Text>
+    const vistaGastos = ({ item }) => {
+        const meta = getCategoryMeta(item.category);
+
+        return (
+            <View style={styles.itemContainer}>
+                <View style={styles.itemInfo}>
+                    <Text style={styles.descripcion}>{item.title}</Text>
+                    <Text style={styles.categoria}>
+                        {meta.icon} {meta.name}
+                    </Text>
+                    <Text style={styles.monto}>${Number(item.amount).toLocaleString('es-AR')}</Text>
+                </View>
+
+                <Button
+                    title="Ver"
+                    color="#2c3e50"
+                    onPress={() =>
+                        navigation.navigate('ExpenseDetail', {
+                            id: item.id,
+                        })
+                    }
+                />
             </View>
+        );
+    };
 
-            <Button
-                title="Ver"
-                color="#2c3e50"
-                onPress={() =>
-                    navigation.navigate('ExpenseDetail', {
-                        descripcion: item.descripcion,
-                        monto: item.monto,
-                    })
-                }
-            />
-        </View>
-
-    );
-    return(
+    return (
         <View style={styles.container}>
             <Text style={styles.titulo}>Mis Gastos</Text>
 
             <FlatList
-                data={Gastos_Prueba}
+                data={expenses}
                 keyExtractor={(item) => item.id}
                 renderItem={vistaGastos}
                 contentContainerStyle={styles.lista}
             />
 
             <View style={{ marginBottom: 15 }}>
-                <Button 
-                    title="+ Añadir Gasto" 
+                <Button
+                    title="+ Añadir Gasto"
                     color="#2c3e50"
-                    onPress={() => navigation.navigate('NuevoGasto')} 
+                    onPress={() => navigation.navigate('NuevoGasto')}
                 />
             </View>
         </View>
@@ -72,6 +75,7 @@ const styles = StyleSheet.create({
     itemContainer: {
         flexDirection: 'row',
         justifyContent: 'space-between',
+        alignItems: 'center',
         backgroundColor: '#f8f9fa',
         padding: 15,
         borderRadius: 10,
@@ -79,14 +83,22 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         borderColor: '#e9ecef',
     },
+    itemInfo: {
+        flex: 1,
+        gap: 4,
+    },
     descripcion: {
         fontSize: 16,
         color: '#000000',
-        fontWeight: '500',
+        fontWeight: '600',
+    },
+    categoria: {
+        fontSize: 13,
+        color: '#64748b',
     },
     monto: {
         fontSize: 16,
-        color: '#f81900',
+        color: '#2ecc71',
         fontWeight: 'bold',
     },
 });
