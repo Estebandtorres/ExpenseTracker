@@ -92,6 +92,7 @@ export function ExpensesProvider({ children }) {
             amount: Number(data.amount) || 0,
             category: data.category || 'Otros',
             notes: data.notes || '',
+            receiptUrl: data.receiptUrl || null,
             createdAt,
             hasPendingWrites: docSnap.metadata.hasPendingWrites,
           };
@@ -116,6 +117,7 @@ export function ExpensesProvider({ children }) {
       amount: Number(data.amount),
       category: data.category,
       notes: data.notes || '',
+      receiptUrl: data.receiptUrl || null,
       createdAt: serverTimestamp(),
     }).catch((error) => {
       console.error('Error al guardar gasto en Firestore:', error);
